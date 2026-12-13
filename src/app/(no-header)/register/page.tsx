@@ -9,7 +9,7 @@ export default function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [message, setMessage] = useState("");
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
 
@@ -28,10 +28,18 @@ export default function RegisterPage() {
     } else if (password !== confirmPassword) {
       setMessage("Your passwords do not match.");
     } else {
-      setMessage(
-        "Form validated!",
-      );
+      setMessage("Form validated!");
     }
+
+    const res = await fetch("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ name, email, password, confirmPassword }),
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const data = await res.json();
+    setMessage(data.message);
   }
 
   const inputClass =
@@ -149,7 +157,7 @@ export default function RegisterPage() {
                   type="button"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword((value) => !value)}
-                  className="absolute inset-y-0 right-0 grid w-12 place-items-center text-[#716d65] hover:text-[#b94a26]"
+                  className="absolute inset-y-0 right-0 grid w-12 place-items-center text-[#716d65] hover:text-[#b94a26] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#d85f35]/50"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -183,7 +191,7 @@ export default function RegisterPage() {
                       : "Show confirm password"
                   }
                   onClick={() => setShowConfirmPassword((value) => !value)}
-                  className="absolute inset-y-0 right-0 grid w-12 place-items-center text-[#716d65] hover:text-[#b94a26]"
+                  className="absolute inset-y-0 right-0 grid w-12 place-items-center text-[#716d65] hover:text-[#b94a26] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#d85f35]/50"
                 >
                   {showConfirmPassword ? (
                     <EyeOff size={18} />
@@ -206,7 +214,7 @@ export default function RegisterPage() {
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-[#d85f35] px-5 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#b94a26]"
+              className="w-full rounded-xl bg-[#d85f35] px-5 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#b94a26] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d85f35]"
             >
               Create account
             </button>

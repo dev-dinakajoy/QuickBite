@@ -1,7 +1,61 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ShoppingBag, Utensils } from "lucide-react";
 
-export function Header() {
+export default function Header() {
+  const router = useRouter();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  // Check authentication status
+  useEffect(() => {
+    async function checkAuth() {
+      try {
+        const response = await fetch("/api/auth/me", {
+          credentials: "include",
+        });
+
+        setIsLoggedIn(response.ok);
+      } catch (error) {
+        console.error("Authentication check failed:", error);
+        setIsLoggedIn(false);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    checkAuth();
+  }, []);
+
+  // Sign out
+  async function handleLogout() {
+    try {
+      setIsSigningOut(true);
+
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        throw new Error("Logout failed");
+      }
+
+      setIsLoggedIn(false);
+      router.push("/");
+      router.refresh();
+    } catch (error) {
+      console.error("Logout failed:", error);
+      alert("Unable to sign out. Please try again.");
+    } finally {
+      setIsSigningOut(false);
+    }
+  }
+
   return (
     <header className="sticky top-0 z-20 border-b border-[#eae3d9] bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
@@ -26,18 +80,45 @@ export function Header() {
           >
             Restaurants
           </Link>
-          <Link
-            href="/login"
-            className="rounded-lg px-2 py-2 text-sm font-semibold text-[#45413b] hover:text-[#b94a26] sm:px-3"
-          >
-            Login
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-lg bg-[#d85f35] px-3 py-2.5 text-sm font-semibold text-white hover:bg-[#b94a26] sm:px-4"
-          >
-            Sign up
-          </Link>
+          {isLoggedIn && (
+            <Link
+              href="/orders"
+              className="rounded-lg px-2 py-2 text-sm font-semibold text-[#45413b] hover:text-[#b94a26] sm:px-3"
+            >
+              My Orders
+            </Link>
+          )}
+
+          {!isLoading && (
+            <>
+              {isLoggedIn ? (
+                <button
+                  onClick={handleLogout}
+                  disabled={isSigningOut}
+                  className="rounded-lg bg-[#d85f35] px-3 py-2.5 text-sm font-semibold text-white hover:bg-[#b94a26] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 sm:px-4"
+                >
+                  {isSigningOut ? "Signing out..." : "Sign out"}
+                </button>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    className="rounded-lg px-2 py-2 text-sm font-semibold text-[#45413b] hover:text-[#b94a26] sm:px-3"
+                  >
+                    Login
+                  </Link>
+
+                  <Link
+                    href="/register"
+                    className="rounded-lg bg-[#d85f35] px-3 py-2.5 text-sm font-semibold text-white hover:bg-[#b94a26] sm:px-4"
+                  >
+                    Sign up
+                  </Link>
+                </>
+              )}
+            </>
+          )}
+
           <Link
             href="/cart"
             aria-label="Shopping cart"

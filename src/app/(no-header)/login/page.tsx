@@ -8,7 +8,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
 
@@ -21,9 +21,22 @@ export default function LoginPage() {
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setMessage("Enter a valid email address.");
     } else {
-      setMessage(
-        "Form validated!",
-      );
+      setMessage("");
+    }
+
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const data = await res.json();
+    // Redirect to /restaurants if login is successful
+    if (res.ok) {
+      window.location.href = "/restaurants";
+    } else {
+      setMessage(data.message || "Login failed. Please try again.");
     }
   }
 
@@ -122,7 +135,7 @@ export default function LoginPage() {
                   type="button"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword((value) => !value)}
-                  className="absolute inset-y-0 right-0 grid w-12 place-items-center text-[#716d65] hover:text-[#b94a26]"
+                  className="absolute inset-y-0 right-0 grid w-12 place-items-center text-[#716d65] hover:text-[#b94a26] cursor-pointer focus:outline-none"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -141,7 +154,7 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-[#d85f35] px-5 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#b94a26]"
+              className="w-full rounded-xl bg-[#d85f35] px-5 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#b94a26] cursor-pointer"
             >
               Log in
             </button>

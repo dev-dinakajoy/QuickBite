@@ -7,7 +7,7 @@ export function RestaurantCard({ restaurant }: { restaurant: Restaurant }) {
   return (
     <article className="group overflow-hidden rounded-2xl border border-[#eae3d9] bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg">
       <Link
-        href={`/restaurants/${restaurant.id}`}
+        href={`/restaurants/${restaurant._id}`}
         aria-label={`View ${restaurant.name}`}
         className="block focus-visible:outline-offset-[-3px]"
       >

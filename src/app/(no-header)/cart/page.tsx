@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Minus,
@@ -10,43 +11,33 @@ import {
   Trash2,
   Utensils,
 } from "lucide-react";
+
 import Footer from "@/components/Footer";
 
-type CartItem = {
-  id: string;
-  name: string;
-  restaurant: string;
-  price: number;
-  quantity: number;
-  image: string;
-};
+import { getCart, saveCart } from "@/lib/cart";
 
-const initialItems: CartItem[] = [
-  {
-    id: "meal-1",
-    name: "Classic Cheeseburger",
-    restaurant: "Burger House",
-    price: 4500,
-    quantity: 1,
-    image:
-      "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=400&q=80",
-  },
-  {
-    id: "meal-2",
-    name: "Crispy Chicken",
-    restaurant: "Chicken Corner",
-    price: 6000,
-    quantity: 2,
-    image:
-      "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=400&q=80",
-  },
-];
+import { CartItem } from "@/types/cart";
 
 const formatPrice = (amount: number) => `₦${amount.toLocaleString("en-NG")}`;
 
 export default function CartPage() {
-  const [items, setItems] = useState<CartItem[]>(initialItems);
+  const router = useRouter();
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [cartLoaded, setCartLoaded] = useState(false);
   const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    const cart = getCart();
+
+    setItems(cart);
+    setCartLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (cartLoaded) {
+      saveCart(items);
+    }
+  }, [items, cartLoaded]);
 
   const subtotal = useMemo(
     () => items.reduce((total, item) => total + item.price * item.quantity, 0),
@@ -56,7 +47,7 @@ export default function CartPage() {
   const deliveryFee = items.length > 0 ? 1500 : 0;
   const total = subtotal + deliveryFee;
 
-  function updateQuantity(id: string, change: number) {
+  function updateQuantity(id: CartItem["id"], change: number) {
     setItems((currentItems) =>
       currentItems.map((item) =>
         item.id === id
@@ -67,13 +58,19 @@ export default function CartPage() {
     setNotice("");
   }
 
-  function removeItem(id: string) {
+  function removeItem(id: CartItem["id"]) {
     setItems((currentItems) => currentItems.filter((item) => item.id !== id));
+
     setNotice("Item removed from your cart.");
   }
 
   function handleCheckout() {
-    setNotice("Checkout is not connected yet. No order has been placed.");
+    if (items.length === 0) {
+      setNotice("Your cart is empty.");
+      return;
+    }
+
+    router.push("/checkout");
   }
 
   return (
@@ -123,7 +120,12 @@ export default function CartPage() {
           </p>
         )}
 
-        {items.length === 0 ? (
+        {!cartLoaded ? (
+          <div className="flex flex-col items-center justify-center gap-3 py-16">
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#8d8d51]/20 border-t-[#bd5728]" />
+            <p className="text-sm text-[#716d65]">Loading your cart...</p>
+          </div>
+        ) : items.length === 0 ? (
           <div className="mt-10 rounded-3xl border border-[#eae3d9] bg-white px-6 py-16 text-center">
             <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-[#fff1eb] text-[#d85f35]">
               <ShoppingBag size={30} aria-hidden="true" />
@@ -134,7 +136,7 @@ export default function CartPage() {
               Explore our restaurants and find something delicious.
             </p>
             <Link
-              href="/"
+              href="/restaurants"
               className="mt-6 inline-flex rounded-xl bg-[#d85f35] px-6 py-3 text-sm font-bold text-white hover:bg-[#b94a26]"
             >
               Explore restaurants
@@ -154,7 +156,7 @@ export default function CartPage() {
               <div className="divide-y divide-[#eee8df]">
                 {items.map((item) => (
                   <article
-                    key={item.id}
+                    key={String(item.id)}
                     className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center"
                   >
                     <img
@@ -222,7 +224,7 @@ export default function CartPage() {
               </div>
 
               <Link
-                href="/"
+                href={`/restaurants/${items[0].restaurantId}`}
                 className="mt-2 inline-flex items-center gap-2 py-2 text-sm font-bold text-[#bd5728] hover:underline"
               >
                 <ArrowLeft size={15} aria-hidden="true" />
@@ -257,13 +259,13 @@ export default function CartPage() {
               <button
                 type="button"
                 onClick={handleCheckout}
-                className="mt-6 w-full rounded-xl bg-[#d85f35] px-5 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#b94a26]"
+                className="mt-6 w-full rounded-xl bg-[#d85f35] px-5 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#b94a26] cursor-pointer"
               >
                 Proceed to checkout
               </button>
 
               <p className="mt-4 text-center text-xs leading-5 text-[#8a847c]">
-                Delivery fees are sample values. Checkout and order placement are not connected yet.
+                Delivery fee is a fixed flat rate.
               </p>
             </aside>
           </div>
