@@ -5,11 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ShoppingBag, Utensils } from "lucide-react";
 
+import { getCart } from "@/lib/cart";
+
 export default function Header() {
   const router = useRouter();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [cartCount, setCartCount] = useState(0);
 
   // Check authentication status
   useEffect(() => {
@@ -29,6 +32,24 @@ export default function Header() {
     }
 
     checkAuth();
+  }, []);
+
+  useEffect(() => {
+    function updateCartCount() {
+      const cart = getCart();
+
+      const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+
+      setCartCount(totalItems);
+    }
+
+    updateCartCount();
+
+    window.addEventListener("cartUpdated", updateCartCount);
+
+    return () => {
+      window.removeEventListener("cartUpdated", updateCartCount);
+    };
   }, []);
 
   // Sign out
@@ -121,10 +142,16 @@ export default function Header() {
 
           <Link
             href="/cart"
-            aria-label="Shopping cart"
-            className="grid size-10 place-items-center rounded-xl border border-[#eae3d9] text-[#37342f] hover:bg-[#fbf8f3]"
+            className="relative flex items-center justify-center size-7 text-[#37342f99] hover:bg-[#fbf8f3]"
+            aria-label={`Shopping cart with ${cartCount} items`}
           >
-            <ShoppingBag size={19} aria-hidden="true" />
+            <ShoppingBag className="h-6 w-6" />
+
+            {cartCount > 0 && (
+              <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-xs font-bold text-white">
+                {cartCount > 99 ? "99+" : cartCount}
+              </span>
+            )}
           </Link>
         </nav>
       </div>

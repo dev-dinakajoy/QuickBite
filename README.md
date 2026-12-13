@@ -1,59 +1,68 @@
-# QuickBite — Food Delivery Web App
+# QuickBite
 
-A learning project built with Next.js App Router, TypeScript, and Tailwind CSS.
+QuickBite is a responsive food delivery web application where users can explore restaurants, browse menus, add meals to their cart, and place food orders.
 
-## Current milestone: Homepage
+This project was built as a practical full-stack development project.
 
-The homepage includes:
-- Responsive header with Login, Sign up, and Cart links
-- Photo-led hero section
-- Live restaurant-name search
-- Restaurant cards rendered from sample data
-- Empty search state and clear-search actions
-- Accessible labels, focus styles, and page metadata
+## Features
 
-Restaurant data is static for now. MongoDB and authentication are not connected yet.
+- Browse and search restaurants.
+- View restaurant details and available menu items.
+- Add and remove items from the shopping cart.
+- Update item quantities.
+- Restrict the cart to one restaurant at a time.
+- User registration, login, and logout.
+- Protected order placement.
+- Simulated checkout (no real payment processing).
+- View order history.
 
-## Requirements
+## Tech Stack
 
-- Node.js 20.9 or later
-- npm
+- **Frontend:** Next.js, TypeScript, Tailwind CSS
+- **Backend:** Next.js API Routes
+- **Database:** MongoDB
+- **ODM:** Mongoose
+- **Authentication:** JWT and HTTP-only cookies
+- **Icons:** Lucide React
 
-## Run locally
+## Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/dev-dinakajoy/QuickBite.git
+cd QuickBite
+```
+
+### 2. Install dependencies
 
 ```bash
 npm install
+```
+
+### 3. Configure environment variables
+
+Create a `.env.local` file in the project root:
+
+```env
+MONGODB_URI=your_mongodb_connection_string
+AUTH_SECRET=your_secret_key
+```
+
+### 4. Start the development server
+
+```bash
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Validate
+## Project Status
 
-```bash
-npm run lint
-npm run build
-```
+QuickBite is a demo project developed for learning and practicing full-stack web development.
 
-## Homepage manual test checklist
+**Note:** Checkout is simulated. No real payments are processed.
 
-| ID | Action | Expected result |
-|---|---|---|
-| HOME-01 | Open `/` | QuickBite homepage loads |
-| HOME-02 | Inspect navigation | Login, Sign up, and Cart links are visible |
-| HOME-03 | Type `burger` in search | The Burger Spot remains visible |
-| HOME-04 | Type `MAMA` in search | Mama's Kitchen remains visible (case-insensitive search) |
-| HOME-05 | Search for an unknown name | No-results message is shown |
-| HOME-06 | Clear a search | All sample restaurants return |
-| HOME-07 | Use keyboard Tab | Interactive controls have visible focus |
-| HOME-08 | View at mobile width | Header, hero, search, and cards fit the viewport |
-| HOME-09 | Select a restaurant card | Navigates to its restaurant route (route to be implemented in a later stage) |
+## License
 
-## Next milestones
-
-1. Add restaurant detail and menu pages.
-2. Add MongoDB and seed sample records.
-3. Add secure registration and login.
-4. Add cart behavior and simulated checkout.
-5. Add order history and authorization.
-6. Expand manual QA coverage and regression checks.
+This project is available for learning and educational purposes.

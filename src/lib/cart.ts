@@ -14,6 +14,8 @@ export function getCart(): CartItem[] {
 
 export function saveCart(items: CartItem[]) {
   localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+
+  window.dispatchEvent(new Event("cartUpdated"));
 }
 
 export function addToCart(item: CartItem) {
